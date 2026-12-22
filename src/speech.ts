@@ -30,12 +30,32 @@ export function createRecognition(): RecognitionLike | null {
   return recognition
 }
 
+/**
+ * Prefer an installed Uzbek male voice (for example, Microsoft Sardor).
+ * Browser voice availability depends on the device and operating system.
+ */
+function getPreferredUzbekMaleVoice(): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis.getVoices()
+  const uzbekVoices = voices.filter(voice => voice.lang.toLowerCase().startsWith('uz'))
+  return (
+    uzbekVoices.find(voice => /sardor|male|erkak/i.test(voice.name)) ??
+    uzbekVoices[0] ??
+    null
+  )
+}
+
 export function speak(text: string) {
   if (!('speechSynthesis' in window)) return
+
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'uz-UZ'
-  utterance.rate = 1
-  utterance.pitch = 1
+  utterance.rate = 0.96
+  utterance.pitch = 0.94
+  utterance.volume = 1
+
+  const preferredVoice = getPreferredUzbekMaleVoice()
+  if (preferredVoice) utterance.voice = preferredVoice
+
   window.speechSynthesis.speak(utterance)
 }
